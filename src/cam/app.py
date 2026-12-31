@@ -59,7 +59,7 @@ class CAMDesktopApp:
         self._ttk = ttk
         self.root = tk.Tk()
         self.root.title(f"{APP_NAME} {__version__}")
-        self.root.minsize(850, 600)
+        self.root.minsize(640, 360)
         self.cam = CAMSoftware()
         self.input_file = tk.StringVar()
         self.output_file = tk.StringVar()
@@ -76,19 +76,49 @@ class CAMDesktopApp:
         self._build_ui()
 
     def _build_ui(self) -> None:
-        frame = self._ttk.Frame(self.root, padding=12)
-        frame.grid(column=0, row=0, sticky="nsew")
+        layout = self._ttk.Frame(self.root, padding=12)
+        layout.grid(column=0, row=0, sticky="nsew")
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
-        frame.columnconfigure(2, weight=1)
-        frame.rowconfigure(18, weight=1)
+        layout.columnconfigure(0, weight=1)
+        layout.columnconfigure(1, weight=1)
+        layout.rowconfigure(0, weight=1)
+
+        controls = self._ttk.Frame(layout)
+        controls.grid(column=0, row=0, sticky="nsew")
+        controls.columnconfigure(0, weight=1)
+        controls.rowconfigure(0, weight=1)
+        controls_canvas = self._tk.Canvas(controls, width=350, height=400, highlightthickness=0)
+        controls_canvas.grid(column=0, row=0, sticky="nsew")
+        scrollbar = self._ttk.Scrollbar(controls, orient="vertical", command=controls_canvas.yview)
+        scrollbar.grid(column=1, row=0, sticky="ns")
+        controls_canvas.configure(yscrollcommand=scrollbar.set)
+        frame = self._ttk.Frame(controls_canvas)
+        frame.columnconfigure(0, weight=1)
+        frame_window = controls_canvas.create_window(0, 0, window=frame, anchor="nw")
+        frame.bind("<Configure>", lambda event: controls_canvas.configure(scrollregion=controls_canvas.bbox("all")))
+        controls_canvas.bind("<Configure>", lambda event: controls_canvas.itemconfigure(frame_window, width=event.width))
+
+        def show_focused_control(event: Any) -> None:
+            if not str(event.widget).startswith(f"{frame}."):
+                return
+            top = event.widget.winfo_rooty() - frame.winfo_rooty()
+            bottom = top + event.widget.winfo_height()
+            visible_top = controls_canvas.canvasy(0)
+            visible_bottom = visible_top + controls_canvas.winfo_height()
+            if top < visible_top:
+                controls_canvas.yview_moveto(top / frame.winfo_height())
+            elif bottom > visible_bottom:
+                controls_canvas.yview_moveto((bottom - controls_canvas.winfo_height()) / frame.winfo_height())
+
+        self.root.bind("<FocusIn>", show_focused_control, add="+")
 
         self._ttk.Label(frame, text="Input CAD file").grid(column=0, row=0, sticky="w")
-        self._ttk.Entry(frame, textvariable=self.input_file, width=48).grid(column=0, row=1, sticky="ew")
+        self._ttk.Entry(frame, textvariable=self.input_file, width=1).grid(column=0, row=1, sticky="ew")
         self._ttk.Button(frame, text="Browse…", command=self._select_input).grid(column=1, row=1, padx=(8, 0))
 
         self._ttk.Label(frame, text="Output G-code file").grid(column=0, row=2, sticky="w", pady=(10, 0))
-        self._ttk.Entry(frame, textvariable=self.output_file, width=48).grid(column=0, row=3, sticky="ew")
+        self._ttk.Entry(frame, textvariable=self.output_file, width=1).grid(column=0, row=3, sticky="ew")
         self._ttk.Button(frame, text="Browse…", command=self._select_output).grid(column=1, row=3, padx=(8, 0))
 
         self._ttk.Label(frame, text="Machine").grid(column=0, row=4, sticky="w", pady=(10, 0))
@@ -114,22 +144,22 @@ class CAMDesktopApp:
                 sticky="w",
                 pady=(10 if row_offset == 6 else 4, 0),
             )
-            self._ttk.Entry(frame, textvariable=variable, width=20).grid(column=0, row=row_offset + 1, sticky="w")
+            self._ttk.Entry(frame, textvariable=variable, width=1).grid(column=0, row=row_offset + 1, sticky="ew")
 
         buttons = self._ttk.Frame(frame)
         buttons.grid(column=0, row=18, pady=(14, 0), sticky="nw")
         self._ttk.Button(buttons, text="Preview", command=self._preview).grid(column=0, row=0)
         self._ttk.Button(buttons, text="Export G-code", command=self._export).grid(column=1, row=0, padx=(8, 0))
 
-        preview = self._ttk.LabelFrame(frame, text="G-code toolpath", padding=8)
-        preview.grid(column=2, row=0, rowspan=19, sticky="nsew", padx=(16, 0))
+        preview = self._ttk.LabelFrame(layout, text="G-code toolpath", padding=8)
+        preview.grid(column=1, row=0, sticky="nsew", padx=(16, 0))
         preview.columnconfigure(0, weight=1)
         preview.rowconfigure(2, weight=1)
         self._ttk.Label(preview, textvariable=self.preview_status, wraplength=450).grid(column=0, row=0, sticky="w")
         self._ttk.Label(preview, text="Blue: G1 feed   |   Orange dashed: G0 rapid").grid(
             column=0, row=1, sticky="w", pady=(4, 4)
         )
-        self.canvas = self._tk.Canvas(preview, background="white", width=500, height=500, highlightthickness=1)
+        self.canvas = self._tk.Canvas(preview, background="white", width=300, height=300, highlightthickness=1)
         self.canvas.grid(column=0, row=2, sticky="nsew")
         self.canvas.bind("<Configure>", self._draw_preview)
 
