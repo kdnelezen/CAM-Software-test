@@ -44,7 +44,7 @@ This repository includes a modular Python CAM pipeline under `src/cam` that supp
   - 2-axis lathe
 - G-code generation with tool change, spindle, feed, and export support
 - API + CLI workflow for file selection, machine selection, and parameter configuration
-- A minimal Tkinter desktop launcher for packaging and installer testing
+- A Tkinter desktop app with a graphical preview of generated G-code toolpaths
 
 ## Quick start
 
@@ -59,6 +59,14 @@ python -m src.cam.cli input.stl output.nc --machine 3_axis_mill --tool-number 2 
 ```bash
 PYTHONPATH=src python -m cam
 ```
+
+Select a CAD file and job settings, then choose **Preview** to see the generated
+G-code without writing a file. Export also displays the exported toolpath. The
+preview is a snapshot: generate it again after changing settings. It shows an
+X/Y view for mills and X/Z for the lathe, with blue feed moves and dashed orange
+rapid moves. Points indicate moves perpendicular to the selected view. The
+initial machine position is unknown and is not drawn. This is a 2D backplot of
+this application's generated G-code, not a machining simulation or collision check.
 
 ## Testing installers
 
