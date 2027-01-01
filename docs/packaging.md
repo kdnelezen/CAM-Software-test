@@ -5,7 +5,7 @@ These packaging assets are intended for **test installers only**. Code-signing, 
 ## Prerequisites
 
 ### Common
-- Python 3.12+
+- Python 3.10+
 - Linux desktop packaging requires `python3-tk` (or the platform equivalent Tk bindings)
 - `pip install -r requirements.txt pyinstaller`
 - Run commands from the repository root

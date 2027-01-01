@@ -7,7 +7,7 @@ name = "cam-software-test"
 version = "0.1.0"
 description = "Early-stage CAM software test app with cross-platform packaging assets."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",

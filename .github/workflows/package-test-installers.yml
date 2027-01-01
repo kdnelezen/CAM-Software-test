@@ -8,6 +8,47 @@ permissions:
   contents: read
 
 jobs:
+  linux-source-installer:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install test utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool desktop-file-utils
+
+      - name: Install application
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/cam install data
+        run: |
+          bash install.sh
+          desktop-file-validate "$XDG_DATA_HOME/applications/io.github.kdnelezen.CAMSoftware.desktop"
+
+      - name: Test installed desktop application
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/cam install data
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          xvfb-run -a "$XDG_DATA_HOME/cam-software-test/venv/bin/python" -m unittest discover -s tests -v
+          xvfb-run -a sh -c '
+            gio launch "$XDG_DATA_HOME/applications/io.github.kdnelezen.CAMSoftware.desktop"
+            for i in $(seq 1 30); do
+              xdotool search --name "CAM Software Test" >/dev/null 2>&1 && exit 0
+              sleep 1
+            done
+            exit 1
+          '
+
+      - name: Remove application
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/cam install data
+        run: |
+          bash uninstall.sh
+          test ! -e "$XDG_DATA_HOME/cam-software-test"
+          test ! -e "$XDG_DATA_HOME/applications/io.github.kdnelezen.CAMSoftware.desktop"
+
   windows-packaging:
     runs-on: windows-latest
     steps:

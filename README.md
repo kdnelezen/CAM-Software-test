@@ -2,6 +2,24 @@
 
 Testing CAM software development.
 
+## Easy installation on Linux Mint
+
+1. On this GitHub page, click **Code**, then **Download ZIP**.
+2. Extract the ZIP file and open the extracted folder.
+3. Right-click inside the folder and choose **Open in Terminal**.
+4. Type `bash install.sh` and press Enter. Enter your computer's login
+   password if asked; the password will not appear as you type.
+5. When it says installation is complete, open **CAM Software Test** from
+   your application menu.
+
+The installer needs an internet connection. It installs the required system
+packages and sets up the application for your account. To remove the app,
+open a terminal in the same folder and run `bash uninstall.sh`. Your CAD and
+G-code files will not be removed.
+
+This installer is intended for Linux Mint 21 and newer. It is an early test
+version of the application, not a finished production release.
+
 ## CAM Software Build Test
 
 Starter repository for a CAM software project that imports 3D CAD files, generates machining toolpaths, and outputs controller-ready G-code.
@@ -72,7 +90,7 @@ this application's generated G-code, not a machining simulation or collision che
 
 These are **test installers only**. Code-signing, notarization, and store-ready distribution are intentionally out of scope for now.
 
-### Install on Linux Mint
+### Alternative Linux packages
 
 For x86-64 Linux Mint 21 or newer, download `linux-installers` from a
 successful **Build test installers** run in the repository's **Actions** tab
