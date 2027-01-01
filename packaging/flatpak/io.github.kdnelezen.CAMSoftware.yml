@@ -19,4 +19,14 @@ modules:
       - install -m 0644 packaging/linux/icons/cam-software.svg /app/share/icons/hicolor/scalable/apps/io.github.kdnelezen.CAMSoftware.svg
     sources:
       - type: dir
-        path: ../../
+        path: ../../dist/CAMSoftware
+        dest: dist/CAMSoftware
+      - type: file
+        path: cam-software-wrapper.sh
+        dest: packaging/flatpak
+      - type: file
+        path: ../linux/cam-software.desktop
+        dest: packaging/linux
+      - type: file
+        path: ../linux/icons/cam-software.svg
+        dest: packaging/linux/icons

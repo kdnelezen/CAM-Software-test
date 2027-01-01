@@ -72,6 +72,32 @@ this application's generated G-code, not a machining simulation or collision che
 
 These are **test installers only**. Code-signing, notarization, and store-ready distribution are intentionally out of scope for now.
 
+### Install on Linux Mint
+
+For x86-64 Linux Mint 21 or newer, download `linux-installers` from a
+successful **Build test installers** run in the repository's **Actions** tab
+and extract the downloaded artifact. Choose one of:
+
+- **Flatpak (installed in the application menu):**
+  ```bash
+  sudo apt install flatpak
+  flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  flatpak install --user flathub org.freedesktop.Platform//23.08
+  flatpak install --user --bundle build/CAMSoftware.flatpak
+  flatpak run io.github.kdnelezen.CAMSoftware
+  ```
+- **AppImage (portable, no installation required):**
+  ```bash
+  chmod +x build/CAMSoftware-x86_64.AppImage
+  ./build/CAMSoftware-x86_64.AppImage
+  ```
+  If FUSE is unavailable, run it with
+  `APPIMAGE_EXTRACT_AND_RUN=1 ./build/CAMSoftware-x86_64.AppImage` instead.
+
+Run the commands from the extracted artifact directory; adjust the paths if
+you moved the files. The Flatpak needs the Flathub runtime and grants access to
+host files for CAD import and G-code export.
+
 ### Shared app build
 
 ```bash
@@ -131,5 +157,7 @@ GitHub Actions now includes a `Build test installers` workflow that runs on push
 - Linux PyInstaller output + Flatpak bundle + AppImage
 
 and uploads the generated artifacts for installation testing.
+The Linux packages are built on Ubuntu 22.04 for compatibility with Linux
+Mint 21 and newer, and CI checks that both open a desktop window.
 
 See `docs/packaging.md` for prerequisites, troubleshooting, and local testing steps.

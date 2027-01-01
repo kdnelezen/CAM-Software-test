@@ -12,8 +12,12 @@ if ! command -v "$APPIMAGETOOL_BIN" >/dev/null 2>&1; then
   echo "appimagetool not found. Install it or set APPIMAGETOOL=/path/to/appimagetool." >&2
   exit 1
 fi
+if [[ "$(uname -m)" != "x86_64" ]]; then
+  echo "This script currently builds x86_64 AppImages only." >&2
+  exit 1
+fi
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib/cam-software"
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib/cam-software" "$REPO_ROOT/build"
 cp -r "$DIST_DIR"/* "$APPDIR/usr/lib/cam-software/"
 cp "$REPO_ROOT/packaging/appimage/AppRun" "$APPDIR/AppRun"
 cat > "$APPDIR/usr/bin/cam-software" <<'WRAPPER'

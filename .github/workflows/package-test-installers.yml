@@ -53,7 +53,7 @@ jobs:
           if-no-files-found: error
 
   linux-packaging:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder desktop-file-utils libfuse2 python3-tk squashfs-tools curl
+          sudo apt-get install -y flatpak flatpak-builder desktop-file-utils python3-tk squashfs-tools curl xvfb xdotool
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y flathub org.freedesktop.Platform//23.08 org.freedesktop.Sdk//23.08
 
@@ -78,6 +78,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
+          python -c "import tkinter; print('Tk', tkinter.TkVersion)"
 
       - name: Build desktop app with PyInstaller
         run: python scripts/build_pyinstaller.py --clean
@@ -87,11 +88,40 @@ jobs:
 
       - name: Download appimagetool
         run: |
-          curl -L https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -o /tmp/appimagetool
+          curl -fL https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -o /tmp/appimagetool
           chmod +x /tmp/appimagetool
 
       - name: Build AppImage
-        run: APPIMAGETOOL=/tmp/appimagetool bash scripts/build_appimage.sh
+        run: APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL=/tmp/appimagetool bash scripts/build_appimage.sh
+
+      - name: Test Flatpak desktop startup
+        run: |
+          flatpak install --user -y --bundle build/CAMSoftware.flatpak
+          xvfb-run -a sh -c '
+            flatpak run io.github.kdnelezen.CAMSoftware &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            for i in $(seq 1 30); do
+              xdotool search --name "CAM Software Test" >/dev/null 2>&1 && exit 0
+              kill -0 "$pid" 2>/dev/null || exit 1
+              sleep 1
+            done
+            exit 1
+          '
+
+      - name: Test AppImage desktop startup
+        run: |
+          xvfb-run -a sh -c '
+            APPIMAGE_EXTRACT_AND_RUN=1 ./build/CAMSoftware-x86_64.AppImage &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            for i in $(seq 1 30); do
+              xdotool search --name "CAM Software Test" >/dev/null 2>&1 && exit 0
+              kill -0 "$pid" 2>/dev/null || exit 1
+              sleep 1
+            done
+            exit 1
+          '
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
