@@ -8,5 +8,5 @@ if [[ ! -x "$ARTIFACT" ]]; then
   exit 1
 fi
 mkdir -p "$REPO_ROOT/build"
-flatpak-builder --force-clean --repo="$REPO_ROOT/build/flatpak-repo" "$REPO_ROOT/build/flatpak-workdir" "$MANIFEST"
+flatpak-builder --force-clean --state-dir="$REPO_ROOT/build/flatpak-builder" --repo="$REPO_ROOT/build/flatpak-repo" "$REPO_ROOT/build/flatpak-workdir" "$MANIFEST"
 flatpak build-bundle "$REPO_ROOT/build/flatpak-repo" "$REPO_ROOT/build/CAMSoftware.flatpak" io.github.kdnelezen.CAMSoftware stable

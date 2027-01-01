@@ -5,4 +5,4 @@ Comment=Test desktop launcher for CAM Software packaging flows
 Exec=cam-software
 Icon=io.github.kdnelezen.CAMSoftware
 Terminal=false
-Categories=Engineering;
+Categories=Science;Engineering;
